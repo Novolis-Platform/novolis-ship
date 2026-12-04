@@ -14,5 +14,5 @@ Builds a compartment adjacency graph from Cad walls/spaces/openings and classifi
 dotnet add package Novolis.Ship.Topology
 ```
 
-**Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download) (net10.0).
+**Prerequisites:** [.NET 11 SDK](https://dotnet.microsoft.com/download) (net11.0).
 

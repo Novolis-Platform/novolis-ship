@@ -16,7 +16,7 @@ Categories: Mass, CG, Pressure, Structure, Clearance, GravityLoad — each GREEN
 dotnet add package Novolis.Ship.Analysis
 ```
 
-**Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download). Depends on `Novolis.Ship.Design`.
+**Prerequisites:** [.NET 11 SDK](https://dotnet.microsoft.com/download). Depends on `Novolis.Ship.Design`.
 
 ## Quick start
 

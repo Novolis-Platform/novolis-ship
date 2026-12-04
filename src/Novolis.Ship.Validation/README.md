@@ -14,5 +14,5 @@ Rule checks for ship Cad documents — personnel hatch clearances, airlock pairi
 dotnet add package Novolis.Ship.Validation
 ```
 
-**Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download) (net10.0).
+**Prerequisites:** [.NET 11 SDK](https://dotnet.microsoft.com/download) (net11.0).
 

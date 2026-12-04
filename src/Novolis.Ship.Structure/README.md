@@ -16,5 +16,5 @@ Attaches to `.cadjson` document properties as `structure.material`, `structure.b
 dotnet add package Novolis.Ship.Structure
 ```
 
-**Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download) (net10.0).
+**Prerequisites:** [.NET 11 SDK](https://dotnet.microsoft.com/download) (net11.0).
 
