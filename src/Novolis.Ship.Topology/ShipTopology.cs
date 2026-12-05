@@ -20,85 +20,17 @@ public static class ShipTopology
         var spaces = ShipCad.Spaces(document).ToList();
         var spaceIds = spaces.Select(s => s.Id).ToList();
         var byId = document.Entities.ToDictionary(e => e.Id);
-
-        var sealedAdj = spaceIds.ToDictionary(id => id, _ => new HashSet<Guid>());
-        var venting = new HashSet<Guid>();
-        var orphans = new List<Guid>();
         var wallSpaces = BuildWallSpaceTouchMap(document, spaces);
-
-        foreach (var opening in ShipCad.Openings(document))
-        {
-            if (opening.HostWallId is not { } wallId || !byId.ContainsKey(wallId))
-            {
-                orphans.Add(opening.Id);
-                foreach (var s in spaces.Where(s => s.Deck == opening.Deck))
-                    venting.Add(s.Id);
-                continue;
-            }
-
-            wallSpaces.TryGetValue(wallId, out var touching);
-            touching ??= [];
-
-            var airtightClosed = ShipCad.IsAirtightWhenClosed(opening)
-                                 && ShipCad.GetLeafState(opening) == ShipLeafState.Closed;
-
-            if (!airtightClosed)
-            {
-                foreach (var sid in touching)
-                    venting.Add(sid);
-                if (touching.Count == 0)
-                {
-                    foreach (var s in spaces.Where(s => s.Deck == opening.Deck))
-                        venting.Add(s.Id);
-                }
-
-                continue;
-            }
-
-            var list = touching.ToList();
-            for (var i = 0; i < list.Count; i++)
-            {
-                for (var j = i + 1; j < list.Count; j++)
-                {
-                    sealedAdj[list[i]].Add(list[j]);
-                    sealedAdj[list[j]].Add(list[i]);
-                }
-            }
-
-            // Closed airtight exterior hatch (one compartment): seals against vacuum — do not vent.
-        }
-
-        var sealedIds = spaceIds.Where(id => !venting.Contains(id)).ToHashSet();
-        var visited = new HashSet<Guid>();
-        var components = new List<IReadOnlyList<Guid>>();
-        foreach (var start in sealedIds)
-        {
-            if (!visited.Add(start))
-                continue;
-            var comp = new List<Guid>();
-            var q = new Queue<Guid>();
-            q.Enqueue(start);
-            while (q.Count > 0)
-            {
-                var n = q.Dequeue();
-                comp.Add(n);
-                foreach (var next in sealedAdj[n])
-                {
-                    if (!sealedIds.Contains(next) || !visited.Add(next))
-                        continue;
-                    q.Enqueue(next);
-                }
-            }
-
-            components.Add(comp);
-        }
+        var openingState = ShipTopologyOpeningAnalysis.AnalyzeOpenings(
+            document, spaces, byId, wallSpaces, spaceIds);
+        var components = ShipTopologySealedComponents.Build(spaceIds, openingState);
 
         return new ShipTopologyResult
         {
             SpaceIds = spaceIds,
-            VentingToExterior = venting,
+            VentingToExterior = openingState.Venting,
             SealedComponents = components,
-            OrphanOpeningIds = orphans,
+            OrphanOpeningIds = openingState.OrphanOpeningIds,
         };
     }
 
